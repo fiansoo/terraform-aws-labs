@@ -1,0 +1,23 @@
+# Local Terraform directories
+**/.terraform/*
+
+# State files
+*.tfstate
+*.tfstate.*
+
+# Saved plans — use this extension when saving plans
+*.tfplan
+
+# Local input values
+*.tfvars
+*.tfvars.json
+
+# Credentials and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Crash logs
+crash.log
+crash.*.log
