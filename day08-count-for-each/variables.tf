@@ -4,15 +4,12 @@ variable "buckets_list_names" {
   default     = ["my-tf-test-1", "my-tf-test-2"]
 }
 
-variable "resource_tags" {
-  type        = map(string)
-  description = "Tags to apply to resources"
-  default = {
-    "environment" = "staging"
-    "managed_by"  = "terraform"
-    "department"  = "devops"
-  }
+variable "buckets_set_names" {
+  description = "S3 bucket names using set of strings"
+  type        = set(string)
+  default     = ["my-tf-test-3", "my-tf-test-4"]
 }
+
 variable "environment" {
   type    = string
   default = "dev"
