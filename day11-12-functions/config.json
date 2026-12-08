@@ -1,0 +1,9 @@
+{
+  "project_name": "Project ALPHA Resource",
+  "environment": "dev",
+  "instance_size": "small",
+  "regions": ["eu-north-1", "eu-north-1", "eu-west-1"],
+  "ports_csv": "80,443,8080",
+  "credit_adjustments": [25, -10, -5],
+  "secret_token_prefix": "app-token-prod"
+}
