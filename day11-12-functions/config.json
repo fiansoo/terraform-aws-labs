@@ -5,5 +5,6 @@
   "regions": ["eu-north-1", "eu-north-1", "eu-west-1"],
   "ports_csv": "80,443,8080",
   "credit_adjustments": [25, -10, -5],
-  "secret_token_prefix": "app-token-prod"
+  "secret_token_prefix": "app-token-prod",
+  "bucket_name": "my_backet_name"
 }
