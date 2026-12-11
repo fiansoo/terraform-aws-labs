@@ -5,7 +5,7 @@ variable "primary" {
 
 variable "secondery" {
   type    = string
-  default = "eu-west-1"
+  default = "eu-north-1"
 }
 
 variable "primary_vpc_cidr" {
