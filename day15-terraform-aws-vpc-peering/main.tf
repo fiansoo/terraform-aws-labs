@@ -9,15 +9,15 @@ resource "aws_vpc" "main" {
   }
 }
 
-resource "aws_vpc" "secondery" {
-  cidr_block           = var.secondery_vpc_cidr
-  provider             = aws.secondery
+resource "aws_vpc" "secondary" {
+  cidr_block           = var.secondary_vpc_cidr
+  provider             = aws.secondary
   instance_tenancy     = "default"
   enable_dns_support   = true
   enable_dns_hostnames = true
 
   tags = {
-    Name = "Secondery-vpc-${var.secondery}"
+    Name = "secondary-vpc-${var.secondary}"
   }
 }
 
@@ -31,53 +31,31 @@ resource "aws_subnet" "primary_subnet" {
   }
 }
 
-resource "aws_subnet" "secondery_subnet" {
-  vpc_id                  = aws_vpc.secondery.id
-  cidr_block              = var.secondery_vpc_cidr
-  availability_zone       = data.aws_availability_zones.secondery.names[0]
+resource "aws_subnet" "secondary_subnet" {
+  vpc_id                  = aws_vpc.secondary.id
+  cidr_block              = var.secondary_vpc_cidr
+  availability_zone       = data.aws_availability_zones.secondary.names[0]
   map_public_ip_on_launch = true
 
   tags = {
-    Name = "Secondery-subnet-${var.primary}"
+    Name = "secondary-subnet-${var.primary}"
   }
 }
 
-resource "aws_internet_gateway" "primary_gw" {
-  vpc_id = aws_vpc.main.id
-  tags = {
-    Name = "Main-gw-${var.primary}"
-  }
-}
 
-resource "aws_internet_gateway" "secondery_gw" {
-  vpc_id = aws_vpc.secondery.id
-  tags = {
-    Name = "Secondery-gw-${var.primary}"
-  }
-}
 
 resource "aws_route_table" "primary_route" {
   vpc_id = aws_vpc.main.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.primary_gw.id
-  }
   tags = {
     Name = "Main-route-${var.primary}"
   }
 
 }
 
-resource "aws_route_table" "secondery_route" {
-  vpc_id = aws_vpc.secondery.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.secondery_gw.id
-  }
+resource "aws_route_table" "secondary_route" {
+  vpc_id = aws_vpc.secondary.id
   tags = {
-    Name = "Secondery-route-${var.secondery}"
+    Name = "secondary-route-${var.secondary}"
   }
 }
 
@@ -87,17 +65,17 @@ resource "aws_route_table_association" "main_rta" {
   route_table_id = aws_route_table.primary_route.id
 }
 
-resource "aws_route_table_association" "secondery_rta" {
-  provider       = aws.secondery
-  subnet_id      = aws_subnet.secondery_subnet.id
-  route_table_id = aws_route_table.secondery_route.id
+resource "aws_route_table_association" "secondary_rta" {
+  provider       = aws.secondary
+  subnet_id      = aws_subnet.secondary_subnet.id
+  route_table_id = aws_route_table.secondary_route.id
 }
 
-resource "aws_vpc_peering_connection" "primary_to_secondery" {
+resource "aws_vpc_peering_connection" "primary_to_secondary" {
   provider    = aws.primary
   vpc_id      = aws_vpc.main.id
-  peer_vpc_id = aws_vpc.secondery.id
-  peer_region = var.secondery
+  peer_vpc_id = aws_vpc.secondary.id
+  peer_region = var.secondary
   auto_accept = false
   tags = {
     Name        = "primary-to-secondary-peering"
@@ -108,13 +86,13 @@ resource "aws_vpc_peering_connection" "primary_to_secondery" {
   }
 }
 
-resource "aws_vpc_peering_connection_accepter" "secondery_accepter" {
-  provider                      = aws.secondery
-  vpc_vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondery.id
-  auto_accept                   = true
+resource "aws_vpc_peering_connection_accepter" "secondary_accepter" {
+  provider                  = aws.secondary
+  vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondary.id
+  auto_accept               = true
   tags = {
-    Name        = "secondery_to_primary-peering"
-    Side        = "requester"
+    Name        = "secondary_to_primary-peering"
+    Side        = "acceptor"
     Project     = "day15-terraform-aws-vpc-peering"
     ManagedBy   = "terraform"
     Environment = "lab"
@@ -122,20 +100,21 @@ resource "aws_vpc_peering_connection_accepter" "secondery_accepter" {
 }
 
 
-resource "aws_route" "primary_to_secondery" {
+resource "aws_route" "primary_to_secondary" {
   provider                  = aws.primary
-  route_table_id            = aws_route_table.primary_route
-  destination_cidr_block    = var.secondery_vpc_cidr
-  vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondery
-  depends_on                = [aws_vpc_peering_connection_accpeter.secondery_accepter]
+  route_table_id            = aws_route_table.primary_route.id
+  destination_cidr_block    = var.secondary_vpc_cidr
+  vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondary.id
+  depends_on                = [aws_vpc_peering_connection_accepter.secondary_accepter]
+
 }
 
-resource "aws_route" "secondery_to_primary" {
-  provider                  = aws.secondery
-  route_table_id            = aws_route_table.secondery_route
+resource "aws_route" "secondary_to_primary" {
+  provider                  = aws.secondary
+  route_table_id            = aws_route_table.secondary_route.id
   destination_cidr_block    = var.primary_vpc_cidr
-  vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondery
-  depends_on                = [aws_vpc_peering_connection_accpeter.secondery_accepter]
+  vpc_peering_connection_id = aws_vpc_peering_connection.primary_to_secondary.id
+  depends_on                = [aws_vpc_peering_connection_accepter.secondary_accepter]
 }
 
 # Security Group for Primary VPC EC2 instance
@@ -143,7 +122,7 @@ resource "aws_security_group" "primary_sg" {
   provider    = aws.primary
   name        = "primary-vpc-sg"
   description = "Security group for Primary VPC instance"
-  vpc_id      = aws_vpc.primary.id
+  vpc_id      = aws_vpc.main.id
 
   ingress {
     description = "SSH from anywhere"
@@ -158,7 +137,7 @@ resource "aws_security_group" "primary_sg" {
     from_port   = -1
     to_port     = -1
     protocol    = "icmp"
-    cidr_blocks = [var.secondery_vpc_cidr]
+    cidr_blocks = [var.secondary_vpc_cidr]
   }
 
   ingress {
@@ -166,7 +145,7 @@ resource "aws_security_group" "primary_sg" {
     from_port   = 0
     to_port     = 65535
     protocol    = "tcp"
-    cidr_blocks = [var.secondery_vpc_cidr]
+    cidr_blocks = [var.secondary_vpc_cidr]
   }
 
   egress {
@@ -242,7 +221,7 @@ resource "aws_instance" "primary_instance" {
   tags = {
     Name        = "Primary-VPC-Instance"
     Environment = "Demo"
-    Region      = var.primary_region
+    Region      = var.primary
   }
 
   depends_on = [aws_vpc_peering_connection_accepter.secondary_accepter]
@@ -253,16 +232,16 @@ resource "aws_instance" "secondary_instance" {
   provider               = aws.secondary
   ami                    = data.aws_ami.secondary_ami.id
   instance_type          = var.instance_type
-  subnet_id              = aws_subnet.secondery_subnet.id
+  subnet_id              = aws_subnet.secondary_subnet.id
   vpc_security_group_ids = [aws_security_group.secondary_sg.id]
-  key_name               = var.secondary_key_name
+  key_name               = var.primary_key_name
 
   user_data = local.secondary_user_data
 
   tags = {
     Name        = "Secondary-VPC-Instance"
     Environment = "Demo"
-    Region      = var.secondary_region
+    Region      = var.secondary
   }
 
   depends_on = [aws_vpc_peering_connection_accepter.secondary_accepter]

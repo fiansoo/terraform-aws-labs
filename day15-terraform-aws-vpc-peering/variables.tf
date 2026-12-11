@@ -3,7 +3,7 @@ variable "primary" {
   default = "eu-north-1"
 }
 
-variable "secondery" {
+variable "secondary" {
   type    = string
   default = "eu-north-1"
 }
@@ -13,8 +13,31 @@ variable "primary_vpc_cidr" {
   default = "10.0.0.0/16"
 }
 
-variable "secondery_vpc_cidr" {
+variable "secondary_vpc_cidr" {
   type    = string
   default = "10.1.0.0/16"
+}
+
+variable "primary_subnet_cidr" {
+  description = "CIDR block for the primary subnet"
+  type        = string
+  default     = "10.0.1.0/24"
+}
+
+variable "secondary_subnet_cidr" {
+  description = "CIDR block for the secondary subnet"
+  type        = string
+  default     = "10.1.1.0/24"
+}
+
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "primary_key_name" {
+  type    = string
+  default = ""
 }
 

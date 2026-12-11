@@ -3,8 +3,8 @@ data "aws_availability_zones" "primary" {
   state    = "available"
 }
 
-data "aws_availability_zones" "secondery" {
-  provider = aws.secondery
+data "aws_availability_zones" "secondary" {
+  provider = aws.secondary
   state    = "available"
 }
 
@@ -31,7 +31,7 @@ data "aws_ami" "primary_ami" {
 
 
 data "aws_ami" "secondary_ami" {
-  provider    = aws.secondery
+  provider    = aws.secondary
   most_recent = true
   owners      = ["099720109477"]
 

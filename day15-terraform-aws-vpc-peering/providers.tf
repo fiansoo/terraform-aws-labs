@@ -13,6 +13,6 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "secondery"
-  region = var.secondery
+  alias  = "secondary"
+  region = var.secondary
 }

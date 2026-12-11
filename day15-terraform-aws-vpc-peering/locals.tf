@@ -8,7 +8,7 @@ locals {
     apt-get install -y apache2
     systemctl start apache2
     systemctl enable apache2
-    echo "<h1>Primary VPC Instance - ${var.primary_region}</h1>" > /var/www/html/index.html
+    echo "<h1>Primary VPC Instance - priamry-region</h1>" > /var/www/html/index.html
     echo "<p>Private IP: $(hostname -I)</p>" >> /var/www/html/index.html
   EOF
 
@@ -19,7 +19,7 @@ locals {
     apt-get install -y apache2
     systemctl start apache2
     systemctl enable apache2
-    echo "<h1>Secondary VPC Instance - ${var.secondary_region}</h1>" > /var/www/html/index.html
+    echo "<h1>Secondary VPC Instance - secondary_region</h1>" > /var/www/html/index.html
     echo "<p>Private IP: $(hostname -I)</p>" >> /var/www/html/index.html
   EOF
 }
