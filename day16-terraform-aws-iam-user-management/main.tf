@@ -203,4 +203,7 @@ resource "aws_iam_policy" "engineers_builder" {
     ]
   })
 }
+resource "aws_iam_group_policy_attachment" "education_attach_policies" {
+  group = aws_iam_group.education_scoped_policy
 
+}
